@@ -82,12 +82,14 @@ def main():
     step_w = int(os.getenv("RAMP_STEP", "2"))
     max_w = int(os.getenv("RAMP_MAX", "20"))
     duration = int(os.getenv("STEP_DURATION", "30"))
+    extreme = os.getenv("EXTREME", "").lower() in ("1", "true", "yes")
     steps = ramp_steps(start_w, step_w, max_w)
     header = ["step", "workers", "queries", "qps", "p50_ms", "p95_ms", "p99_ms", "errors", "stopped_by"]
     print("  ".join(header))
     rows = []
     baseline_p95 = None
     stopped_by = None
+    latency_skipped = None
     for i, n_workers in enumerate(steps):
         stop = Event()
         results = []
@@ -107,9 +109,11 @@ def main():
         row = [i + 1, n_workers, q_total, qps, round(p50, 1), round(p95, 1), round(p99, 1), len(errors), sb or ""]
         rows.append(row)
         print("  ".join(str(v) for v in row))
-        if sb:
+        if sb == "error" or (sb == "latency" and not extreme):
             stopped_by = sb
             break
+        if sb == "latency":
+            latency_skipped = i + 1
     ts = time.strftime("%Y%m%d_%H%M%S")
     with open(f"results_{ts}.csv", "w", newline="") as f:
         w = csv.writer(f)
@@ -117,6 +121,8 @@ def main():
         w.writerows(rows)
     if stopped_by:
         print(f"Stopped by {stopped_by} signal at Step {rows[-1][0]}")
+    elif latency_skipped:
+        print(f"All steps completed — latency signal at Step {latency_skipped} (extreme mode)")
     else:
         print("All steps completed — no breakdown detected")
 

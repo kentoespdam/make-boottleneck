@@ -3,3 +3,7 @@
 .dolt/
 *.db
 .beads-credential-key
+.env
+.env.example
+.venv
+__pycache__
