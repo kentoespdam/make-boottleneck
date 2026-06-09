@@ -28,7 +28,7 @@ def percentiles(latencies):
 def is_breakdown(step_p95, baseline_p95, error):
     if error:
         return "error"
-    if step_p95 > 3 * baseline_p95:
+    if step_p95 >= 3 * baseline_p95:
         return "latency"
     return None
 
