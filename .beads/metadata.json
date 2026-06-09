@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "make_boottleneck",
+  "project_id": "9fd96bcc-0f04-4367-ab44-0b2cdda6b189"
+}
